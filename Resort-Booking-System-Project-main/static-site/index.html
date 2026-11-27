@@ -1,0 +1,1521 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maple Leaf Resort — Luxury Stays</title>
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- DataTables Bootstrap5 -->
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     LOGIN PAGE
+═══════════════════════════════════════════ -->
+<div id="page-login" class="page active">
+  <div class="login-bg">
+    <div class="login-overlay"></div>
+    <div class="login-card shadow-lg">
+      <div class="text-center mb-4">
+        <div class="resort-logo-icon mb-2">
+          <i class="fa-solid fa-leaf"></i>
+        </div>
+        <h1 class="resort-brand">Maple Leaf Resort</h1>
+        <p class="text-muted small">Your paradise awaits. Sign in to continue.</p>
+      </div>
+
+      <div id="login-alert"></div>
+
+      <form onsubmit="submitLogin(event)">
+        <div class="mb-3">
+          <label class="form-label fw-semibold small text-muted">Username</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="fa-regular fa-user text-muted"></i></span>
+            <input type="text" id="login-username" class="form-control" placeholder="Enter username" autocomplete="username" required />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small text-muted">Password</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-muted"></i></span>
+            <input type="password" id="login-password" class="form-control" placeholder="Enter password" autocomplete="current-password" required />
+          </div>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold small text-muted">Role</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="fa-solid fa-id-badge text-muted"></i></span>
+            <select id="login-role" class="form-select">
+              <option value="staff">Staff</option>
+            </select>
+          </div>
+          <div class="mt-2 p-2 bg-light rounded small text-muted">
+            <i class="fa-solid fa-circle-info me-1"></i>
+            Demo: <strong>admin</strong> / <strong>admin123</strong> / Staff
+          </div>
+        </div>
+        <button type="submit" class="btn btn-resort w-100 mb-3">
+          <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In
+        </button>
+        <div class="text-center">
+          <a href="#" onclick="guestBrowse();return false;" class="text-decoration-none text-muted small">
+            <i class="fa-solid fa-eye me-1"></i>Browse as guest
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     MAIN SHELL
+═══════════════════════════════════════════ -->
+<div id="shell" style="display:none;" class="d-flex flex-column min-vh-100">
+
+  <!-- TOP NAV -->
+  <nav class="navbar navbar-expand-lg navbar-dark topbar-resort px-3 px-lg-4">
+    <a class="navbar-brand resort-nav-brand" href="#" onclick="navigate('home');return false;">
+      <i class="fa-solid fa-leaf me-2"></i>Maple Leaf Resort
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+        <li class="nav-item">
+          <a class="nav-link" id="nav-home-link" href="#" onclick="navigate('home');return false;">
+            <i class="fa-solid fa-house me-1"></i>Home
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" id="nav-rooms-link" href="#" onclick="navigate('rooms');return false;">
+            <i class="fa-solid fa-door-open me-1"></i>Rooms
+          </a>
+        </li>
+        <li class="nav-item" id="nav-staff-item" style="display:none;">
+          <a class="nav-link" id="nav-staff-link" href="#" onclick="navigate('dashboard');return false;">
+            <i class="fa-solid fa-gauge me-1"></i>Staff Portal
+          </a>
+        </li>
+        <li class="nav-item" id="nav-login-item">
+          <a class="nav-link btn btn-outline-light btn-sm px-3 ms-1" href="#" onclick="showLoginPage();return false;">
+            <i class="fa-solid fa-right-to-bracket me-1"></i>Login
+          </a>
+        </li>
+        <li class="nav-item" id="nav-logout-item" style="display:none;">
+          <a class="nav-link btn btn-outline-light btn-sm px-3 ms-1" href="#" onclick="logout();return false;">
+            <i class="fa-solid fa-right-from-bracket me-1"></i>Sign Out
+            (<span id="nav-username"></span>)
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="d-flex flex-grow-1 overflow-hidden">
+
+    <!-- SIDEBAR (staff only) -->
+    <nav class="sidebar-resort d-none" id="sidebar">
+      <div class="sidebar-section-label">Overview</div>
+      <a href="#" class="sidebar-link" data-page="dashboard" onclick="navigate('dashboard');return false;">
+        <i class="fa-solid fa-gauge-high me-2"></i>Dashboard
+      </a>
+
+      <div class="sidebar-section-label mt-3">Management</div>
+      <a href="#" class="sidebar-link" data-page="manage-bookings" onclick="navigate('manage-bookings');return false;">
+        <i class="fa-solid fa-calendar-check me-2"></i>Bookings
+      </a>
+      <a href="#" class="sidebar-link" data-page="manage-guests" onclick="navigate('manage-guests');return false;">
+        <i class="fa-solid fa-users me-2"></i>Guests
+      </a>
+      <a href="#" class="sidebar-link" data-page="manage-payments" onclick="navigate('manage-payments');return false;">
+        <i class="fa-solid fa-credit-card me-2"></i>Payments
+      </a>
+      <a href="#" class="sidebar-link" data-page="manage-rooms" onclick="navigate('manage-rooms');return false;">
+        <i class="fa-solid fa-door-open me-2"></i>Rooms
+      </a>
+
+      <div class="sidebar-section-label mt-3">Analytics</div>
+      <a href="#" class="sidebar-link" data-page="reports" onclick="navigate('reports');return false;">
+        <i class="fa-solid fa-chart-line me-2"></i>Reports
+      </a>
+
+      <div class="sidebar-section-label mt-3">Guest View</div>
+      <a href="#" class="sidebar-link" data-page="rooms" onclick="navigate('rooms');return false;">
+        <i class="fa-solid fa-eye me-2"></i>View Rooms
+      </a>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="content-area flex-grow-1 overflow-auto" id="content">
+
+      <!-- ═══ HOME PAGE ═══ -->
+      <div id="page-home" class="page">
+        <!-- Hero -->
+        <section class="hero-section position-relative">
+          <div class="hero-img" style="background-image:url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1600&auto=format&fit=crop&q=80')"></div>
+          <div class="hero-overlay"></div>
+          <div class="hero-content text-white text-center">
+            <p class="hero-eyebrow">Welcome to</p>
+            <h1 class="hero-title">Maple Leaf Resort</h1>
+            <p class="hero-subtitle">Where every moment is a memory worth keeping</p>
+            <div class="d-flex gap-3 justify-content-center flex-wrap mt-4">
+              <button class="btn btn-resort btn-lg px-5" onclick="navigate('rooms')">
+                <i class="fa-solid fa-calendar-plus me-2"></i>Book a Room
+              </button>
+              <button class="btn btn-outline-light btn-lg px-5" onclick="scrollToSection('facilities-section')">
+                <i class="fa-solid fa-spa me-2"></i>Explore Facilities
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick booking bar -->
+        <section class="quick-book-bar">
+          <div class="container-fluid px-4">
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-md-3">
+                <label class="form-label small fw-semibold text-muted"><i class="fa-regular fa-calendar me-1"></i>Check-in</label>
+                <input type="date" id="hb-checkin" class="form-control" />
+              </div>
+              <div class="col-12 col-md-3">
+                <label class="form-label small fw-semibold text-muted"><i class="fa-regular fa-calendar-xmark me-1"></i>Check-out</label>
+                <input type="date" id="hb-checkout" class="form-control" />
+              </div>
+              <div class="col-12 col-md-3">
+                <label class="form-label small fw-semibold text-muted"><i class="fa-solid fa-user-group me-1"></i>Guests</label>
+                <select id="hb-guests" class="form-select">
+                  <option>1 Guest</option><option>2 Guests</option>
+                  <option>3 Guests</option><option>4 Guests</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-3">
+                <button class="btn btn-resort w-100" onclick="navigate('rooms')">
+                  <i class="fa-solid fa-magnifying-glass me-2"></i>Search Rooms
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Stats strip -->
+        <section class="stats-strip py-5 bg-white">
+          <div class="container">
+            <div class="row g-4 text-center">
+              <div class="col-6 col-md-3">
+                <div class="stat-strip-item">
+                  <i class="fa-solid fa-door-open stat-icon text-resort"></i>
+                  <div class="display-6 fw-bold text-resort counter" data-target="48">0</div>
+                  <p class="text-muted mb-0">Luxury Rooms</p>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="stat-strip-item">
+                  <i class="fa-solid fa-star stat-icon text-warning"></i>
+                  <div class="display-6 fw-bold text-resort counter" data-target="4">0</div>
+                  <p class="text-muted mb-0">Star Rating</p>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="stat-strip-item">
+                  <i class="fa-solid fa-face-smile stat-icon text-success"></i>
+                  <div class="display-6 fw-bold text-resort counter" data-target="12000">0</div>
+                  <p class="text-muted mb-0">Happy Guests</p>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="stat-strip-item">
+                  <i class="fa-solid fa-award stat-icon text-resort"></i>
+                  <div class="display-6 fw-bold text-resort counter" data-target="15">0</div>
+                  <p class="text-muted mb-0">Years of Excellence</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Rooms preview -->
+        <section class="py-5 bg-light">
+          <div class="container">
+            <div class="text-center mb-5">
+              <p class="text-resort fw-semibold small text-uppercase ls-wide">Our Accommodations</p>
+              <h2 class="section-title">Rooms & Suites</h2>
+              <p class="text-muted">Thoughtfully designed spaces for every kind of traveller</p>
+            </div>
+            <div class="row g-4">
+              <div class="col-md-4">
+                <div class="home-room-card">
+                  <div class="home-room-img" style="background-image:url('https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=600&auto=format&fit=crop&q=80')"></div>
+                  <div class="home-room-body">
+                    <span class="badge badge-room-type">Single</span>
+                    <h5 class="mt-2 fw-bold">Standard Single Room</h5>
+                    <p class="text-muted small">Perfect for the solo traveller seeking comfort and calm.</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                      <div class="room-price-tag">From ₹6,200<span>/night</span></div>
+                      <button class="btn btn-sm btn-resort" onclick="navigate('rooms')">Book Now</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="home-room-card">
+                  <div class="home-room-img" style="background-image:url('https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=600&auto=format&fit=crop&q=80')"></div>
+                  <div class="home-room-body">
+                    <span class="badge badge-room-type">Double</span>
+                    <h5 class="mt-2 fw-bold">Deluxe Double Room</h5>
+                    <p class="text-muted small">Elegant interiors with king-sized bed and bathtub.</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                      <div class="room-price-tag">From ₹9,100<span>/night</span></div>
+                      <button class="btn btn-sm btn-resort" onclick="navigate('rooms')">Book Now</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="home-room-card">
+                  <div class="home-room-img" style="background-image:url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&auto=format&fit=crop&q=80')"></div>
+                  <div class="home-room-body">
+                    <span class="badge badge-room-type">Suite</span>
+                    <h5 class="mt-2 fw-bold">Executive Suite</h5>
+                    <p class="text-muted small">Private balcony, full concierge, and panoramic views.</p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                      <div class="room-price-tag">From ₹24,600<span>/night</span></div>
+                      <button class="btn btn-sm btn-resort" onclick="navigate('rooms')">Book Now</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="text-center mt-4">
+              <button class="btn btn-outline-resort px-5" onclick="navigate('rooms')">
+                <i class="fa-solid fa-grid-2 me-2"></i>View All Rooms
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Facilities -->
+        <section class="py-5 bg-white" id="facilities-section">
+          <div class="container">
+            <div class="text-center mb-5">
+              <p class="text-resort fw-semibold small text-uppercase ls-wide">What We Offer</p>
+              <h2 class="section-title">Resort Facilities</h2>
+            </div>
+            <div class="row g-4">
+              <div class="col-6 col-md-3">
+                <div class="facility-tile text-center p-4">
+                  <div class="facility-icon"><i class="fa-solid fa-swimming-pool"></i></div>
+                  <h6 class="fw-bold mt-3">Infinity Pool</h6>
+                  <p class="text-muted small mb-0">Open 6 AM – 10 PM</p>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="facility-tile text-center p-4">
+                  <div class="facility-icon"><i class="fa-solid fa-spa"></i></div>
+                  <h6 class="fw-bold mt-3">Spa & Wellness</h6>
+                  <p class="text-muted small mb-0">Open 9 AM – 8 PM</p>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="facility-tile text-center p-4">
+                  <div class="facility-icon"><i class="fa-solid fa-utensils"></i></div>
+                  <h6 class="fw-bold mt-3">Fine Dining</h6>
+                  <p class="text-muted small mb-0">Open 7 AM – 11 PM</p>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="facility-tile text-center p-4">
+                  <div class="facility-icon"><i class="fa-solid fa-dumbbell"></i></div>
+                  <h6 class="fw-bold mt-3">Fitness Centre</h6>
+                  <p class="text-muted small mb-0">Open 24 Hours</p>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="facility-tile text-center p-4">
+                  <div class="facility-icon"><i class="fa-solid fa-martini-glass-citrus"></i></div>
+                  <h6 class="fw-bold mt-3">Rooftop Bar</h6>
+                  <p class="text-muted small mb-0">Open 4 PM – 1 AM</p>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="facility-tile text-center p-4">
+                  <div class="facility-icon"><i class="fa-solid fa-person-hiking"></i></div>
+                  <h6 class="fw-bold mt-3">Nature Trails</h6>
+                  <p class="text-muted small mb-0">Dawn to Dusk</p>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="facility-tile text-center p-4">
+                  <div class="facility-icon"><i class="fa-solid fa-gamepad"></i></div>
+                  <h6 class="fw-bold mt-3">Kids Club</h6>
+                  <p class="text-muted small mb-0">Open 9 AM – 7 PM</p>
+                </div>
+              </div>
+              <div class="col-6 col-md-3">
+                <div class="facility-tile text-center p-4">
+                  <div class="facility-icon"><i class="fa-solid fa-car"></i></div>
+                  <h6 class="fw-bold mt-3">Valet Parking</h6>
+                  <p class="text-muted small mb-0">24/7 Available</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Gallery -->
+        <section class="py-5 bg-dark text-white">
+          <div class="container">
+            <div class="text-center mb-5">
+              <p class="text-resort fw-semibold small text-uppercase ls-wide">Gallery</p>
+              <h2 class="section-title text-white">A Glimpse of Paradise</h2>
+            </div>
+            <div class="row g-2">
+              <div class="col-6 col-md-4">
+                <div class="gallery-img" style="background-image:url('https://images.unsplash.com/photo-1540541338287-41700207dee6?w=600&auto=format&fit=crop&q=80');height:220px"></div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="gallery-img" style="background-image:url('https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=600&auto=format&fit=crop&q=80');height:220px"></div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="gallery-img" style="background-image:url('https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=600&auto=format&fit=crop&q=80');height:220px"></div>
+              </div>
+              <div class="col-6 col-md-6">
+                <div class="gallery-img" style="background-image:url('https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800&auto=format&fit=crop&q=80');height:220px"></div>
+              </div>
+              <div class="col-12 col-md-6">
+                <div class="gallery-img" style="background-image:url('https://images.unsplash.com/photo-1455587734955-081b22074882?w=800&auto=format&fit=crop&q=80');height:220px"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Testimonials -->
+        <section class="py-5 bg-light">
+          <div class="container">
+            <div class="text-center mb-5">
+              <p class="text-resort fw-semibold small text-uppercase ls-wide">Guest Reviews</p>
+              <h2 class="section-title">What Our Guests Say</h2>
+            </div>
+            <div class="row g-4">
+              <div class="col-md-4">
+                <div class="testimonial-card p-4">
+                  <div class="stars mb-2">
+                    <i class="fa-solid fa-star text-warning"></i><i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i><i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i>
+                  </div>
+                  <p class="fst-italic text-muted">"An absolutely breathtaking experience. The staff were incredibly attentive and the rooms were immaculate."</p>
+                  <div class="d-flex align-items-center mt-3 gap-2">
+                    <div class="avatar-circle">P</div>
+                    <div><strong>Priya Sharma</strong><br><small class="text-muted">Mumbai</small></div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="testimonial-card p-4">
+                  <div class="stars mb-2">
+                    <i class="fa-solid fa-star text-warning"></i><i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i><i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star-half-stroke text-warning"></i>
+                  </div>
+                  <p class="fst-italic text-muted">"The executive suite was worth every rupee. The balcony view at sunrise is something I'll never forget."</p>
+                  <div class="d-flex align-items-center mt-3 gap-2">
+                    <div class="avatar-circle">R</div>
+                    <div><strong>Rohan Mehta</strong><br><small class="text-muted">Bengaluru</small></div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="testimonial-card p-4">
+                  <div class="stars mb-2">
+                    <i class="fa-solid fa-star text-warning"></i><i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i><i class="fa-solid fa-star text-warning"></i>
+                    <i class="fa-solid fa-star text-warning"></i>
+                  </div>
+                  <p class="fst-italic text-muted">"We celebrated our anniversary here and it was magical. The spa and the fine dining were top-notch."</p>
+                  <div class="d-flex align-items-center mt-3 gap-2">
+                    <div class="avatar-circle">A</div>
+                    <div><strong>Anjali & Vikram</strong><br><small class="text-muted">Chennai</small></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="resort-footer py-5">
+          <div class="container">
+            <div class="row g-4">
+              <div class="col-md-4">
+                <h5 class="text-white mb-3"><i class="fa-solid fa-leaf me-2"></i>Maple Leaf Resort</h5>
+                <p class="text-white-50 small">A luxury destination nestled in nature, offering world-class hospitality and unforgettable experiences.</p>
+              </div>
+              <div class="col-md-4">
+                <h6 class="text-white mb-3">Quick Links</h6>
+                <ul class="list-unstyled footer-links">
+                  <li><a href="#" onclick="navigate('home')"><i class="fa-solid fa-chevron-right me-1"></i>Home</a></li>
+                  <li><a href="#" onclick="navigate('rooms')"><i class="fa-solid fa-chevron-right me-1"></i>Rooms & Suites</a></li>
+                  <li><a href="#" onclick="scrollToSection('facilities-section')"><i class="fa-solid fa-chevron-right me-1"></i>Facilities</a></li>
+                  <li><a href="#" onclick="showLoginPage()"><i class="fa-solid fa-chevron-right me-1"></i>Staff Login</a></li>
+                </ul>
+              </div>
+              <div class="col-md-4">
+                <h6 class="text-white mb-3">Contact Us</h6>
+                <p class="text-white-50 small"><i class="fa-solid fa-location-dot me-2"></i>12 Coastal Drive, Goa — 403001</p>
+                <p class="text-white-50 small"><i class="fa-solid fa-phone me-2"></i>+91 83000 12345</p>
+                <p class="text-white-50 small"><i class="fa-solid fa-envelope me-2"></i>stay@mapleleafresort.in</p>
+                <div class="d-flex gap-3 mt-3">
+                  <a href="#" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+                  <a href="#" class="social-icon"><i class="fa-brands fa-facebook"></i></a>
+                  <a href="#" class="social-icon"><i class="fa-brands fa-tripadvisor"></i></a>
+                </div>
+              </div>
+            </div>
+            <hr class="border-secondary mt-4" />
+            <p class="text-center text-white-50 small mb-0">© 2026 Maple Leaf Resort. All rights reserved.</p>
+          </div>
+        </footer>
+      </div>
+
+      <!-- ═══ ROOMS PAGE ═══ -->
+      <div id="page-rooms" class="page">
+        <div class="page-hero-mini" style="background-image:url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1600&auto=format&fit=crop&q=80')">
+          <div class="page-hero-mini-overlay"></div>
+          <div class="page-hero-mini-content">
+            <h2 class="text-white fw-bold mb-1"><i class="fa-solid fa-door-open me-2"></i>Rooms & Suites</h2>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="#" onclick="navigate('home')" class="text-white-50">Home</a></li>
+                <li class="breadcrumb-item text-white active">Rooms</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+
+        <div class="p-4">
+          <!-- Filter bar -->
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+              <div class="row g-3 align-items-end">
+                <div class="col-sm-6 col-md-3">
+                  <label class="form-label small fw-semibold text-muted">Room Type</label>
+                  <select id="filter-type" class="form-select form-select-sm" onchange="renderRooms()">
+                    <option value="">All Types</option>
+                    <option value="single">Single</option>
+                    <option value="double">Double</option>
+                    <option value="twin">Twin</option>
+                    <option value="suite">Suite</option>
+                    <option value="family">Family</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <label class="form-label small fw-semibold text-muted">Max Price (₹/night)</label>
+                  <select id="filter-price" class="form-select form-select-sm" onchange="renderRooms()">
+                    <option value="">Any Price</option>
+                    <option value="8000">Up to ₹8,000</option>
+                    <option value="12000">Up to ₹12,000</option>
+                    <option value="20000">Up to ₹20,000</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <label class="form-label small fw-semibold text-muted">Availability</label>
+                  <select id="filter-avail" class="form-select form-select-sm" onchange="renderRooms()">
+                    <option value="">All Rooms</option>
+                    <option value="available">Available Only</option>
+                  </select>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                  <button class="btn btn-outline-secondary btn-sm w-100" onclick="clearRoomFilters()">
+                    <i class="fa-solid fa-filter-circle-xmark me-1"></i>Clear Filters
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <ul class="nav nav-tabs mb-4" id="roomTabs">
+            <li class="nav-item">
+              <button class="nav-link active" onclick="switchRoomView('grid',this)">
+                <i class="fa-solid fa-grid-2 me-1"></i>Card View
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" onclick="switchRoomView('list',this)">
+                <i class="fa-solid fa-table-list me-1"></i>List View
+              </button>
+            </li>
+          </ul>
+
+          <div id="room-grid-view">
+            <div id="rooms-grid" class="row g-4"></div>
+          </div>
+
+          <div id="room-list-view" style="display:none;">
+            <div class="card border-0 shadow-sm">
+              <div class="card-body p-0">
+                <table id="rooms-table" class="table table-hover mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Room</th><th>Type</th><th>Beds</th>
+                      <th>Capacity</th><th>Price/Night</th><th>Status</th><th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rooms-list-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ BOOKING PAGE ═══ -->
+      <div id="page-booking" class="page">
+        <div class="page-hero-mini" style="background-image:url('https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=1200&auto=format&fit=crop&q=80')">
+          <div class="page-hero-mini-overlay"></div>
+          <div class="page-hero-mini-content">
+            <h2 class="text-white fw-bold mb-1"><i class="fa-solid fa-calendar-plus me-2"></i>Make a Booking</h2>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="#" onclick="navigate('home')" class="text-white-50">Home</a></li>
+                <li class="breadcrumb-item"><a href="#" onclick="navigate('rooms')" class="text-white-50">Rooms</a></li>
+                <li class="breadcrumb-item text-white active">Booking</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+
+        <div class="p-4">
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                  <h5 class="mb-0 fw-bold"><i class="fa-solid fa-calendar-days me-2 text-resort"></i>Select Dates & Guests</h5>
+                </div>
+                <div class="card-body">
+                  <div id="bk-alert"></div>
+                  <div class="selected-room-banner mb-4 p-3 rounded-3" id="bk-room-banner">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="room-mini-icon"><i class="fa-solid fa-door-open"></i></div>
+                      <div>
+                        <div class="fw-bold" id="bk-room-name">—</div>
+                        <div class="text-muted small">
+                          <span id="bk-room-number"></span> &bull;
+                          <span class="badge badge-room-type-sm" id="bk-room-type"></span> &bull;
+                          <span class="fw-semibold text-resort" id="bk-room-price"></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <form onsubmit="submitBooking(event)">
+                    <div class="row g-3">
+                      <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Check-in Date <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                          <span class="input-group-text"><i class="fa-regular fa-calendar text-resort"></i></span>
+                          <input type="date" id="bk-checkin" class="form-control" onchange="updateBookingSummary()" required />
+                        </div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Check-out Date <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                          <span class="input-group-text"><i class="fa-regular fa-calendar-xmark text-resort"></i></span>
+                          <input type="date" id="bk-checkout" class="form-control" onchange="updateBookingSummary()" required />
+                        </div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Adults</label>
+                        <div class="input-group">
+                          <span class="input-group-text"><i class="fa-solid fa-person text-resort"></i></span>
+                          <input type="number" id="bk-adults" class="form-control" value="1" min="1" max="4" />
+                        </div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Children</label>
+                        <div class="input-group">
+                          <span class="input-group-text"><i class="fa-solid fa-child text-resort"></i></span>
+                          <input type="number" id="bk-children" class="form-control" value="0" min="0" max="4" />
+                        </div>
+                      </div>
+                      <div class="col-12">
+                        <label class="form-label small fw-semibold">Special Requests</label>
+                        <textarea id="bk-special" class="form-control" rows="2" placeholder="Any special requests or requirements?"></textarea>
+                      </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                      <button type="submit" class="btn btn-resort px-4">
+                        <i class="fa-solid fa-arrow-right me-2"></i>Continue to Guest Details
+                      </button>
+                      <button type="button" class="btn btn-outline-secondary px-4" onclick="navigate('rooms')">
+                        <i class="fa-solid fa-arrow-left me-1"></i>Back
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-lg-4">
+              <div class="card border-0 shadow-sm" id="bk-summary-box" style="display:none;">
+                <div class="card-header bg-white border-bottom py-3">
+                  <h6 class="mb-0 fw-bold"><i class="fa-solid fa-receipt me-2 text-resort"></i>Booking Summary</h6>
+                </div>
+                <div class="card-body">
+                  <div class="summary-row"><span>Nights</span><strong id="bk-nights-val">—</strong></div>
+                  <div class="summary-row"><span>Rate</span><strong id="bk-rate-val">—</strong></div>
+                  <hr />
+                  <div class="summary-row summary-total">
+                    <span>Total</span><strong class="text-resort fs-5" id="bk-total-val">—</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="card border-0 shadow-sm mt-3 bg-light">
+                <div class="card-body small text-muted">
+                  <i class="fa-solid fa-shield-halved text-resort me-2"></i>
+                  <strong>Free Cancellation</strong> up to 48 hrs before check-in.<br>
+                  <i class="fa-solid fa-clock text-resort me-2 mt-2"></i>
+                  Check-in 2 PM · Check-out 11 AM
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ GUEST DETAILS PAGE ═══ -->
+      <div id="page-guest-details" class="page">
+        <div class="p-4">
+          <div class="d-flex align-items-center gap-2 mb-4">
+            <div class="step-badge active">1</div><div class="step-line"></div>
+            <div class="step-badge active">2</div><div class="step-line"></div>
+            <div class="step-badge">3</div>
+            <span class="ms-3 text-muted small">Dates → <strong>Guest Details</strong> → Payment</span>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                  <h5 class="mb-0 fw-bold"><i class="fa-solid fa-user-pen me-2 text-resort"></i>Guest Information</h5>
+                </div>
+                <div class="card-body">
+                  <div id="gd-alert"></div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-semibold">Email (enter to look up returning guest)</label>
+                    <div class="input-group">
+                      <span class="input-group-text"><i class="fa-solid fa-envelope text-resort"></i></span>
+                      <input type="email" id="gd-email" class="form-control" placeholder="guest@example.com" onblur="lookupGuest()" />
+                      <button class="btn btn-outline-secondary" type="button" onclick="lookupGuest()">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <form onsubmit="submitGuestDetails(event)">
+                    <div class="row g-3">
+                      <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">First Name <span class="text-danger">*</span></label>
+                        <input type="text" id="gd-firstname" class="form-control" placeholder="First name" required />
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Last Name <span class="text-danger">*</span></label>
+                        <input type="text" id="gd-lastname" class="form-control" placeholder="Last name" required />
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Phone <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                          <span class="input-group-text"><i class="fa-solid fa-phone text-resort"></i></span>
+                          <input type="tel" id="gd-phone" class="form-control" placeholder="+91 XXXXX XXXXX" required />
+                        </div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Date of Birth</label>
+                        <input type="date" id="gd-dob" class="form-control" />
+                      </div>
+                      <div class="col-12">
+                        <label class="form-label small fw-semibold">Address</label>
+                        <input type="text" id="gd-address" class="form-control" placeholder="Full address" />
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">ID Type</label>
+                        <select id="gd-idtype" class="form-select">
+                          <option>Aadhaar Card</option>
+                          <option>PAN Card</option>
+                          <option>Passport</option>
+                          <option>Voter ID</option>
+                          <option>Driver Licence</option>
+                        </select>
+                      </div>
+                      <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">ID Number <span class="text-danger">*</span></label>
+                        <input type="text" id="gd-idnumber" class="form-control" placeholder="ID number" required />
+                      </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                      <button type="submit" class="btn btn-resort px-4">
+                        <i class="fa-solid fa-arrow-right me-2"></i>Continue to Payment
+                      </button>
+                      <button type="button" class="btn btn-outline-secondary px-4" onclick="navigate('booking')">
+                        <i class="fa-solid fa-arrow-left me-1"></i>Back
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                  <h6 class="mb-0 fw-bold"><i class="fa-solid fa-receipt me-2 text-resort"></i>Your Booking</h6>
+                </div>
+                <div class="card-body small">
+                  <div class="summary-row"><span>Room</span><strong id="gd-sum-room">—</strong></div>
+                  <div class="summary-row"><span>Check-in</span><strong id="gd-sum-checkin">—</strong></div>
+                  <div class="summary-row"><span>Check-out</span><strong id="gd-sum-checkout">—</strong></div>
+                  <div class="summary-row"><span>Nights</span><strong id="gd-sum-nights">—</strong></div>
+                  <hr />
+                  <div class="summary-row summary-total">
+                    <span>Total</span><strong class="text-resort" id="gd-sum-total">—</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAYMENT PAGE ═══ -->
+      <div id="page-payment" class="page">
+        <div class="p-4">
+          <div class="d-flex align-items-center gap-2 mb-4">
+            <div class="step-badge active">1</div><div class="step-line done"></div>
+            <div class="step-badge active">2</div><div class="step-line done"></div>
+            <div class="step-badge active">3</div>
+            <span class="ms-3 text-muted small">Dates → Guest Details → <strong>Payment</strong></span>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                  <h5 class="mb-0 fw-bold"><i class="fa-solid fa-credit-card me-2 text-resort"></i>Payment Details</h5>
+                </div>
+                <div class="card-body">
+                  <div id="pay-alert"></div>
+                  <form onsubmit="submitPayment(event)">
+                    <div class="mb-3">
+                      <label class="form-label small fw-semibold">Payment Method</label>
+                      <select id="pay-method" class="form-select" onchange="toggleCardFields()">
+                        <option value="Card">Credit / Debit Card</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Net Banking">Net Banking</option>
+                        <option value="Cash">Cash at Reception</option>
+                      </select>
+                    </div>
+                    <div id="card-fields">
+                      <div class="mb-3">
+                        <label class="form-label small fw-semibold">Card Number</label>
+                        <div class="input-group">
+                          <span class="input-group-text"><i class="fa-regular fa-credit-card text-resort"></i></span>
+                          <input type="text" id="card-number" class="form-control" placeholder="XXXX XXXX XXXX XXXX"
+                            oninput="formatCardNumber(this)" maxlength="19" />
+                        </div>
+                      </div>
+                      <div class="row g-3">
+                        <div class="col-sm-6">
+                          <label class="form-label small fw-semibold">Expiry Date</label>
+                          <input type="text" id="card-expiry" class="form-control" placeholder="MM/YY" maxlength="5" />
+                        </div>
+                        <div class="col-sm-6">
+                          <label class="form-label small fw-semibold">CVV</label>
+                          <input type="password" id="card-cvv" class="form-control" placeholder="CVV" maxlength="4" />
+                        </div>
+                      </div>
+                    </div>
+                    <div id="upi-fields" style="display:none;">
+                      <div class="mb-3">
+                        <label class="form-label small fw-semibold">UPI ID</label>
+                        <div class="input-group">
+                          <span class="input-group-text"><i class="fa-solid fa-at text-resort"></i></span>
+                          <input type="text" id="upi-id" class="form-control" placeholder="yourname@upi" />
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                      <button type="submit" class="btn btn-resort px-4">
+                        <i class="fa-solid fa-lock me-2"></i>Confirm & Pay
+                      </button>
+                      <button type="button" class="btn btn-outline-secondary px-4" onclick="navigate('guest-details')">
+                        <i class="fa-solid fa-arrow-left me-1"></i>Back
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                  <h6 class="mb-0 fw-bold"><i class="fa-solid fa-file-invoice me-2 text-resort"></i>Order Summary</h6>
+                </div>
+                <div class="card-body small">
+                  <div class="summary-row"><span>Guest</span><strong id="pay-guest">—</strong></div>
+                  <div class="summary-row"><span>Room</span><strong id="pay-room">—</strong></div>
+                  <div class="summary-row"><span>Check-in</span><strong id="pay-checkin">—</strong></div>
+                  <div class="summary-row"><span>Check-out</span><strong id="pay-checkout">—</strong></div>
+                  <div class="summary-row"><span>Nights</span><strong id="pay-nights">—</strong></div>
+                  <div class="summary-row"><span>Rate/Night</span><strong id="pay-rate">—</strong></div>
+                  <hr />
+                  <div class="summary-row summary-total">
+                    <span>Total Amount</span><strong class="text-resort fs-5" id="pay-total">—</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="alert alert-success border-0 mt-3 small">
+                <i class="fa-solid fa-shield-check me-2"></i>256-bit SSL encrypted payment
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ CONFIRMATION PAGE ═══ -->
+      <div id="page-confirmation" class="page">
+        <div class="p-4">
+          <div class="text-center py-5">
+            <div class="success-checkmark mb-4">
+              <i class="fa-solid fa-circle-check text-success" style="font-size:5rem;"></i>
+            </div>
+            <h2 class="fw-bold text-success mb-2">Booking Confirmed!</h2>
+            <p class="text-muted mb-4">Your reservation has been successfully made. A confirmation will be sent to your email.</p>
+
+            <div class="card border-0 shadow-sm mx-auto" style="max-width:500px;">
+              <div class="card-header bg-success text-white py-3">
+                <h6 class="mb-0"><i class="fa-solid fa-ticket me-2"></i>Booking Confirmation</h6>
+              </div>
+              <div class="card-body text-start">
+                <div class="summary-row"><span>Booking ID</span><strong class="text-resort" id="conf-booking-id">—</strong></div>
+                <div class="summary-row"><span>Guest</span><strong id="conf-guest">—</strong></div>
+                <div class="summary-row"><span>Room</span><strong id="conf-room">—</strong></div>
+                <div class="summary-row"><span>Check-in</span><strong id="conf-checkin">—</strong></div>
+                <div class="summary-row"><span>Check-out</span><strong id="conf-checkout">—</strong></div>
+                <div class="summary-row"><span>Nights</span><strong id="conf-nights">—</strong></div>
+                <hr />
+                <div class="summary-row"><span>Amount Paid</span><strong class="text-resort" id="conf-amount">—</strong></div>
+                <div class="summary-row"><span>Method</span><strong id="conf-method">—</strong></div>
+                <div class="summary-row"><span>Reference</span><strong class="font-monospace" id="conf-ref">—</strong></div>
+              </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-3 justify-content-center flex-wrap">
+              <button class="btn btn-resort px-4" onclick="navigate('rooms')">
+                <i class="fa-solid fa-door-open me-2"></i>Browse More Rooms
+              </button>
+              <button class="btn btn-outline-secondary px-4" onclick="navigate('home')">
+                <i class="fa-solid fa-house me-2"></i>Go to Home
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════
+           STAFF PAGES
+      ═══════════════════════════════════ -->
+
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page">
+        <div class="p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h4 class="fw-bold mb-1"><i class="fa-solid fa-gauge-high me-2 text-resort"></i>Dashboard</h4>
+              <p class="text-muted small mb-0">Welcome back! Here's your resort overview.</p>
+            </div>
+            <div class="text-muted small"><i class="fa-regular fa-clock me-1"></i><span id="dash-datetime"></span></div>
+          </div>
+
+          <!-- Stat cards -->
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+              <div class="stat-card border-primary">
+                <div class="stat-card-icon bg-primary-soft text-primary"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="stat-card-body">
+                  <div class="stat-label">Total Bookings</div>
+                  <div class="stat-value" id="dash-total">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="stat-card border-success">
+                <div class="stat-card-icon bg-success-soft text-success"><i class="fa-solid fa-check-circle"></i></div>
+                <div class="stat-card-body">
+                  <div class="stat-label">Confirmed</div>
+                  <div class="stat-value text-success" id="dash-confirmed">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="stat-card border-warning">
+                <div class="stat-card-icon bg-warning-soft text-warning"><i class="fa-solid fa-clock"></i></div>
+                <div class="stat-card-body">
+                  <div class="stat-label">Pending</div>
+                  <div class="stat-value text-warning" id="dash-pending">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="stat-card border-info">
+                <div class="stat-card-icon bg-info-soft text-info"><i class="fa-solid fa-person-walking-arrow-right"></i></div>
+                <div class="stat-card-body">
+                  <div class="stat-label">Checked In</div>
+                  <div class="stat-value text-info" id="dash-checkedin">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="stat-card border-resort">
+                <div class="stat-card-icon bg-resort-soft text-resort"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                <div class="stat-card-body">
+                  <div class="stat-label">Total Revenue</div>
+                  <div class="stat-value text-resort" id="dash-revenue">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="stat-card border-danger">
+                <div class="stat-card-icon bg-danger-soft text-danger"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-card-body">
+                  <div class="stat-label">Unpaid</div>
+                  <div class="stat-value text-danger" id="dash-unpaid">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="stat-card border-secondary">
+                <div class="stat-card-icon bg-secondary-soft text-secondary"><i class="fa-solid fa-door-open"></i></div>
+                <div class="stat-card-body">
+                  <div class="stat-label">Available Rooms</div>
+                  <div class="stat-value" id="dash-available">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="stat-card border-dark">
+                <div class="stat-card-icon bg-dark-soft text-dark"><i class="fa-solid fa-users"></i></div>
+                <div class="stat-card-body">
+                  <div class="stat-label">Total Guests</div>
+                  <div class="stat-value" id="dash-guests">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts row -->
+          <div class="row g-3 mb-4">
+            <div class="col-lg-8">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-bottom py-3">
+                  <h6 class="mb-0 fw-bold"><i class="fa-solid fa-chart-bar me-2 text-resort"></i>Monthly Revenue (₹)</h6>
+                </div>
+                <div class="card-body">
+                  <canvas id="dash-revenue-chart" height="90"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white border-bottom py-3">
+                  <h6 class="mb-0 fw-bold"><i class="fa-solid fa-chart-pie me-2 text-resort"></i>Booking Status</h6>
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                  <canvas id="dash-status-chart" height="180"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent bookings table -->
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+              <h6 class="mb-0 fw-bold"><i class="fa-solid fa-clock-rotate-left me-2 text-resort"></i>Recent Bookings</h6>
+              <a href="#" class="btn btn-sm btn-outline-resort" onclick="navigate('manage-bookings')">View All</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>ID</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-recent-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANAGE BOOKINGS -->
+      <div id="page-manage-bookings" class="page">
+        <div class="p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0"><i class="fa-solid fa-calendar-check me-2 text-resort"></i>Manage Bookings</h4>
+            <button class="btn btn-resort" onclick="openAddBookingModal()">
+              <i class="fa-solid fa-plus me-1"></i>New Booking
+            </button>
+          </div>
+
+          <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body py-2">
+              <div class="row g-2 align-items-end">
+                <div class="col-sm-auto">
+                  <label class="form-label small fw-semibold text-muted mb-1">Status</label>
+                  <select id="mb-filter-status" class="form-select form-select-sm" onchange="renderManageBookings()">
+                    <option value="">All Statuses</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="pending">Pending</option>
+                    <option value="checked-in">Checked In</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+                <div class="col-sm-auto">
+                  <label class="form-label small fw-semibold text-muted mb-1">Search</label>
+                  <input type="text" id="mb-search" class="form-control form-control-sm" placeholder="Guest, room…" oninput="renderManageBookings()" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table id="bookings-dt" class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>ID</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th>
+                    <th>Nights</th><th>Status</th><th>Payment</th><th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="mb-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANAGE GUESTS -->
+      <div id="page-manage-guests" class="page">
+        <div class="p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0"><i class="fa-solid fa-users me-2 text-resort"></i>Guest Directory</h4>
+            <button class="btn btn-resort" onclick="openAddGuestModal()">
+              <i class="fa-solid fa-user-plus me-1"></i>Add Guest
+            </button>
+          </div>
+
+          <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body py-2">
+              <div class="row g-2">
+                <div class="col-sm-6 col-md-4">
+                  <input type="text" id="mg-search" class="form-control form-control-sm" placeholder="Search by name, email…" oninput="renderManageGuests()" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table id="guests-dt" class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>ID Type</th><th>Bookings</th><th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="mg-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANAGE PAYMENTS -->
+      <div id="page-manage-payments" class="page">
+        <div class="p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0"><i class="fa-solid fa-credit-card me-2 text-resort"></i>Payment Records</h4>
+          </div>
+
+          <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body py-2">
+              <div class="row g-2">
+                <div class="col-sm-auto">
+                  <select id="mp-filter-status" class="form-select form-select-sm" onchange="renderManagePayments()">
+                    <option value="">All Statuses</option>
+                    <option value="paid">Paid</option>
+                    <option value="unpaid">Unpaid</option>
+                    <option value="partial">Partial</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table id="payments-dt" class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Pay ID</th><th>Booking</th><th>Guest</th><th>Amount</th>
+                    <th>Method</th><th>Status</th><th>Date</th><th>Reference</th><th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="mp-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANAGE ROOMS (STAFF CRUD) -->
+      <div id="page-manage-rooms" class="page">
+        <div class="p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0"><i class="fa-solid fa-door-open me-2 text-resort"></i>Room Management</h4>
+            <button class="btn btn-resort" onclick="openAddRoomModal()">
+              <i class="fa-solid fa-plus me-1"></i>Add Room
+            </button>
+          </div>
+          <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+              <table id="manage-rooms-dt" class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>No.</th><th>Name</th><th>Type</th><th>Floor</th><th>Beds</th>
+                    <th>Capacity</th><th>Price/Night</th><th>Status</th><th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="mr-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div id="page-reports" class="page">
+        <div class="p-4">
+          <h4 class="fw-bold mb-4"><i class="fa-solid fa-chart-line me-2 text-resort"></i>Reports & Analytics</h4>
+
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-3">
+              <div class="stat-card border-resort">
+                <div class="stat-card-icon bg-resort-soft text-resort"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                <div class="stat-card-body">
+                  <div class="stat-label">Total Revenue</div>
+                  <div class="stat-value text-resort" id="rpt-total-rev">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="stat-card border-primary">
+                <div class="stat-card-icon bg-primary-soft text-primary"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="stat-card-body">
+                  <div class="stat-label">Total Bookings</div>
+                  <div class="stat-value" id="rpt-total-bk">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="stat-card border-success">
+                <div class="stat-card-icon bg-success-soft text-success"><i class="fa-solid fa-moon"></i></div>
+                <div class="stat-card-body">
+                  <div class="stat-label">Avg. Stay</div>
+                  <div class="stat-value text-success" id="rpt-avg-stay">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+              <div class="stat-card border-warning">
+                <div class="stat-card-icon bg-warning-soft text-warning"><i class="fa-solid fa-bed"></i></div>
+                <div class="stat-card-body">
+                  <div class="stat-label">Occupancy</div>
+                  <div class="stat-value text-warning" id="rpt-occupancy">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <div class="col-lg-6">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                  <h6 class="mb-0 fw-bold"><i class="fa-solid fa-chart-bar me-2 text-resort"></i>Monthly Revenue</h6>
+                </div>
+                <div class="card-body"><canvas id="report-revenue-chart" height="200"></canvas></div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                  <h6 class="mb-0 fw-bold"><i class="fa-solid fa-chart-pie me-2 text-resort"></i>Bookings by Status</h6>
+                </div>
+                <div class="card-body d-flex align-items-center justify-content-center">
+                  <canvas id="report-status-chart" height="200"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                  <h6 class="mb-0 fw-bold"><i class="fa-solid fa-chart-column me-2 text-resort"></i>Demand by Room Type</h6>
+                </div>
+                <div class="card-body"><canvas id="report-rooms-chart" height="200"></canvas></div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom py-3">
+                  <h6 class="mb-0 fw-bold"><i class="fa-solid fa-wave-square me-2 text-resort"></i>Seasonal Demand</h6>
+                </div>
+                <div class="card-body"><canvas id="report-seasonal-chart" height="200"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════ -->
+
+<!-- Add/Edit Booking Modal -->
+<div class="modal fade" id="bookingModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="bookingModalTitle"><i class="fa-solid fa-calendar-plus me-2 text-resort"></i>New Booking</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="bm-alert"></div>
+        <form id="bookingModalForm">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">Guest</label>
+              <select id="bm-guest" class="form-select"></select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">Room</label>
+              <select id="bm-room" class="form-select"></select>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">Check-in</label>
+              <input type="date" id="bm-checkin" class="form-control" required />
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label small fw-semibold">Check-out</label>
+              <input type="date" id="bm-checkout" class="form-control" required />
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold">Adults</label>
+              <input type="number" id="bm-adults" class="form-control" value="1" min="1" max="6" />
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold">Children</label>
+              <input type="number" id="bm-children" class="form-control" value="0" min="0" max="6" />
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold">Status</label>
+              <select id="bm-status" class="form-select">
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="checked-in">Checked In</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Special Requests</label>
+              <textarea id="bm-special" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-resort" onclick="saveBookingModal()">
+          <i class="fa-solid fa-floppy-disk me-1"></i>Save Booking
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Guest Modal -->
+<div class="modal fade" id="guestModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="guestModalTitle"><i class="fa-solid fa-user-plus me-2 text-resort"></i>Add Guest</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="gm-alert"></div>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">First Name</label>
+            <input type="text" id="gm-firstname" class="form-control" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">Last Name</label>
+            <input type="text" id="gm-lastname" class="form-control" />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Email</label>
+            <input type="email" id="gm-email" class="form-control" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">Phone</label>
+            <input type="tel" id="gm-phone" class="form-control" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">Date of Birth</label>
+            <input type="date" id="gm-dob" class="form-control" />
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Address</label>
+            <input type="text" id="gm-address" class="form-control" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">ID Type</label>
+            <select id="gm-idtype" class="form-select">
+              <option>Aadhaar Card</option><option>PAN Card</option>
+              <option>Passport</option><option>Voter ID</option><option>Driver Licence</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">ID Number</label>
+            <input type="text" id="gm-idnumber" class="form-control" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-resort" onclick="saveGuestModal()">
+          <i class="fa-solid fa-floppy-disk me-1"></i>Save Guest
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Room Modal -->
+<div class="modal fade" id="roomModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="roomModalTitle"><i class="fa-solid fa-door-open me-2 text-resort"></i>Add Room</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="rm-alert"></div>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">Room Number</label>
+            <input type="text" id="rm-number" class="form-control" placeholder="e.g. 101" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">Room Name</label>
+            <input type="text" id="rm-name" class="form-control" placeholder="e.g. Standard Single" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">Type</label>
+            <select id="rm-type" class="form-select">
+              <option value="single">Single</option><option value="double">Double</option>
+              <option value="twin">Twin</option><option value="suite">Suite</option><option value="family">Family</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">Floor</label>
+            <input type="number" id="rm-floor" class="form-control" value="1" min="1" max="10" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">Beds</label>
+            <input type="text" id="rm-beds" class="form-control" placeholder="e.g. 1 King" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">Capacity</label>
+            <input type="number" id="rm-capacity" class="form-control" value="2" min="1" max="8" />
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">Price / Night (₹)</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" id="rm-price" class="form-control" placeholder="e.g. 8500" min="0" />
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold">Availability</label>
+            <select id="rm-available" class="form-select">
+              <option value="true">Available</option>
+              <option value="false">Not Available</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold">Description</label>
+            <textarea id="rm-description" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-resort" onclick="saveRoomModal()">
+          <i class="fa-solid fa-floppy-disk me-1"></i>Save Room
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold text-danger"><i class="fa-solid fa-trash me-2"></i>Delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-delete-msg" class="mb-0">Are you sure you want to delete this record?</p>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
