@@ -4,9 +4,8 @@ A modern, responsive resort booking and management application built with Bootst
 
 ## Live Deployment
 
-- **Cloudflare Pages:** [https://maple-leaf-resort.pages.dev](https://maple-leaf-resort.pages.dev)
-- **Alternate Mirror:** [https://serenity-resort-booking.pages.dev](https://serenity-resort-booking.pages.dev)
-
+- **Cloudflare Pages:** https://drop-5682fc63-9cc.c-samuelwigglesworth.workers.dev
+  
 ---
 
 ## Key Features
