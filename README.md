@@ -1,6 +1,6 @@
 # Maple Leaf Resort — Booking & Management System
 
-A modern, responsive resort booking and management application built with Bootstrap 5, DataTables, Chart.js, FontAwesome, and Indian Rupee (`₹`) pricing.
+A modern, responsive resort booking and management application built with Bootstrap 5, DataTables, and Chart.js
 
 ---
 
