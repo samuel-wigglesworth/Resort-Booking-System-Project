@@ -2,11 +2,6 @@
 
 A modern, responsive resort booking and management application built with Bootstrap 5, DataTables, Chart.js, FontAwesome, and Indian Rupee (`₹`) pricing.
 
-## Live Deployment
-
-- **Cloudflare Pages:** [https://maple-leaf-resort.pages.dev](https://maple-leaf-resort.pages.dev)
-- **Alternate Mirror:** [https://serenity-resort-booking.pages.dev](https://serenity-resort-booking.pages.dev)
-
 ---
 
 ## Key Features
